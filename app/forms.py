@@ -49,45 +49,45 @@ class Calculadora72hForm(forms.Form):
 
 
 class CheckoutSimuladoForm(forms.Form):
-    """Formulario de checkout simulado con protección RGPD (RF-03, RNF-04)."""
+    """Formulario de finalización de pedido simulado con protección RGPD (RF-03, RNF-04)."""
 
     nombre = forms.CharField(
-        label="Nombre o alias para la ficha (simulación)",
+        label="Nombre o alias para la ficha familiar",
         max_length=100,
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Ej. Familia García (dato de prueba)",
+                "placeholder": "Ej. Familia García",
                 "autocomplete": "name",
             }
         ),
     )
     telefono = forms.CharField(
-        label="Teléfono de contacto ficticio",
+        label="Teléfono de contacto (opcional)",
         max_length=25,
         required=False,
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Ej. 600 000 000 (se cifra en base de datos)",
+                "placeholder": "Ej. 600 000 000 (se almacena cifrado)",
                 "autocomplete": "tel",
             }
         ),
     )
     direccion = forms.CharField(
-        label="Dirección de entrega simulada",
+        label="Dirección de referencia (opcional)",
         max_length=200,
         required=False,
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Ej. Calle Ejemplo 12 (se cifra en reposo)",
+                "placeholder": "Ej. Calle Mayor 12 (se almacena cifrada)",
                 "autocomplete": "street-address",
             }
         ),
     )
     codigo_postal = forms.CharField(
-        label="Código postal orientativo",
+        label="Código postal orientativo (opcional)",
         max_length=12,
         required=False,
         widget=forms.TextInput(
@@ -96,8 +96,8 @@ class CheckoutSimuladoForm(forms.Form):
     )
     confirmar_simulacion = forms.BooleanField(
         label=(
-            "Entiendo que esto es una simulación académica sin cobro real ni "
-            "envío físico."
+            "Confirmo que esta operación es una simulación formativa sin pago, "
+            "envío ni compra real."
         ),
         required=True,
     )

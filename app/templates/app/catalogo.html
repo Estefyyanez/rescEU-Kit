@@ -7,8 +7,8 @@
   <div class="container">
     <div class="section-header" style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:12px;">
       <div>
-        <h1>Catálogo segmentado de kits 72h</h1>
-        <p>Cuatro categorías de demostración académica. Ningún producto incluye certificaciones oficiales externas.</p>
+        <h1>Explora nuestros kits de preparación</h1>
+        <p>Encuentra el equipamiento adecuado para cada escenario. Los artículos y precios son orientativos; no se realizan compras ni envíos reales.</p>
       </div>
       <a class="btn btn-outline" href="{% url 'comparador' %}">Comparar kits</a>
     </div>
@@ -67,13 +67,13 @@
 
           <p class="help-text">
             <strong>Stock total:</strong> {{ kit.stock_total }} ·
-            <strong>Reservado Protección Civil:</strong> {{ kit.stock_reservado }} ·
+            <strong>Reservado en simulacro:</strong> {{ kit.stock_reservado }} ·
             <strong>Disponible:</strong> {{ kit.stock_disponible }}
           </p>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
-          <strong style="font-size:1.25rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(simulado)</span></strong>
+          <strong style="font-size:1.25rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(referencia)</span></strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a class="btn btn-outline btn-sm" href="{% url 'kit_detalle' kit.id %}">Ficha técnica</a>
             {% if not kit.bloqueado_alerta and kit.stock_disponible > 0 %}

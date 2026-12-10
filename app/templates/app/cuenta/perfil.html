@@ -9,16 +9,16 @@
       <div>
         <h1 style="margin:0;">Hola, {{ user.username }}</h1>
         <p class="help-text" style="margin:4px 0 0;">
-          {% if user.is_staff %}Rol: Administrador (acceso al Panel de Alerta Roja){% else %}Rol: Usuario ciudadano de demostración{% endif %}
+          {% if user.is_staff %}Rol: Administrador (acceso al Panel de Alerta Roja){% else %}Cuenta personal de preparación{% endif %}
         </p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         {% if user.is_staff %}
-          <a class="btn btn-secondary" href="{% url 'panel_alerta' %}">Ir al Panel Alerta Roja</a>
+          <a class="btn btn-secondary" href="{% url 'panel_alerta' %}">Ir al centro de gestión de alertas</a>
         {% endif %}
         <form method="post" action="{% url 'eliminar_datos_usuario' %}" data-confirm="¿Seguro que deseas borrar tus cálculos guardados y datos cifrados de prueba?">
           {% csrf_token %}
-          <button class="btn btn-outline" type="submit">Borrar mis datos de prueba (RGPD)</button>
+          <button class="btn btn-outline" type="submit">Borrar mis datos de prueba</button>
         </form>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
@@ -29,7 +29,7 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2 style="margin-top:0;">Mis pedidos simulados</h2>
+        <h2 style="margin-top:0;">Mis solicitudes y fichas</h2>
         {% for pedido in pedidos %}
           <div style="padding:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px;">
             <strong>{{ pedido.codigo_pedido }}</strong> · {{ pedido.total }} €<br>
@@ -40,7 +40,7 @@
             </div>
           </div>
         {% empty %}
-          <p class="help-text">Aún no has completado pedidos simulados con esta cuenta.</p>
+          <p class="help-text">Todavía no tienes fichas de solicitud guardadas en esta cuenta.</p>
         {% endfor %}
       </div>
 

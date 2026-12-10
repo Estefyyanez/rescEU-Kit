@@ -32,17 +32,17 @@
         </ul>
 
         <div style="background:var(--surface-alt); padding:14px; border-radius:10px; margin:14px 0;">
-          <strong>Disponibilidad en almacén (simulación):</strong><br>
+          <strong>Disponibilidad del inventario de referencia:</strong><br>
           Stock total: {{ kit.stock_total }} ·
-          Reservado Protección Civil: {{ kit.stock_reservado }} ·
+          Reservado en simulacro: {{ kit.stock_reservado }} ·
           <strong>Stock disponible: {{ kit.stock_disponible }}</strong>
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-          <strong style="font-size:1.6rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(ficticio)</span></strong>
+          <strong style="font-size:1.6rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(precio de referencia)</span></strong>
 
           {% if kit.bloqueado_alerta %}
-            <span class="badge badge-danger">Bloqueado por Alerta Roja simulada</span>
+            <span class="badge badge-danger">No disponible por alerta de simulacro</span>
           {% elif kit.stock_disponible == 0 %}
             <span class="badge badge-danger">Sin existencias disponibles</span>
           {% else %}

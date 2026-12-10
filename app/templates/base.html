@@ -10,16 +10,10 @@
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-  <div class="academic-banner" role="region" aria-label="Aviso académico obligatorio">
-    <div class="container">
-      rescEU-Kit es un proyecto académico de demostración. No constituye un servicio oficial de Protección Civil ni de la Unión Europea. Los pedidos y pagos son simulados.
-    </div>
-  </div>
-
   {% if estado_alerta_global and estado_alerta_global.activa %}
   <div class="red-alert-banner" role="alert">
     <div class="container">
-      SIMULACIÓN DE ALERTA ROJA ACTIVA: {{ estado_alerta_global.motivo }} · Algunas existencias están reservadas o bloqueadas temporalmente.
+      ALERTA DE INVENTARIO ACTIVA (SIMULACRO): {{ estado_alerta_global.motivo }} · Algunos kits no están disponibles temporalmente.
     </div>
   </div>
   {% endif %}
@@ -28,7 +22,7 @@
     <div class="container header-inner">
       <a class="brand" href="{% url 'home' %}" aria-label="Inicio rescEU-Kit">
         <span>rescEU-Kit</span>
-        <span class="brand-badge">72h Demo</span>
+        <span class="brand-badge">Preparación 72h</span>
       </a>
 
       <button id="btn-nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
@@ -43,11 +37,11 @@
         <a href="{% url 'centro_educativo' %}">Centro educativo</a>
         <a href="{% url 'test_preparacion' %}">Test</a>
         <a href="{% url 'checklist' %}">Checklist</a>
-        <a class="nav-cart" href="{% url 'carrito' %}">Carrito ({{ carrito_total_unidades }})</a>
+        <a class="nav-cart" href="{% url 'carrito' %}">Mi carrito ({{ carrito_total_unidades }})</a>
         {% if user.is_authenticated %}
           <a href="{% url 'perfil' %}">Mi perfil</a>
           {% if user.is_staff %}
-            <a href="{% url 'panel_alerta' %}">Panel Alerta</a>
+            <a href="{% url 'panel_alerta' %}">Gestión de alertas</a>
           {% endif %}
         {% else %}
           <a href="{% url 'login' %}">Entrar</a>
@@ -77,7 +71,7 @@
     <div class="container grid-3">
       <div>
         <h3 style="color:#ffffff; margin-top:0;">rescEU-Kit</h3>
-        <p>Prepárate para las próximas 72 horas. Plataforma educativa de resiliencia familiar, cálculo orientativo de suministros y simulación de inventario.</p>
+        <p>Planifica tu preparación para las próximas 72 horas. Calcula necesidades, descubre kits y organiza los recursos esenciales de tu hogar.</p>
       </div>
       <div>
         <h4 style="color:#ffffff; margin-top:0;">Accesos rápidos</h4>
@@ -89,11 +83,12 @@
         </ul>
       </div>
       <div>
-        <h4 style="color:#ffffff; margin-top:0;">Aviso académico</h4>
+        <h4 style="color:#ffffff; margin-top:0;">Información del servicio</h4>
         <p style="font-size:0.9rem;">
-          rescEU-Kit es un proyecto académico de demostración (UF2406 · IFCD0210).
-          No constituye un servicio oficial de Protección Civil ni de la Unión Europea.
-          Los pedidos y pagos son simulados.
+          rescEU-Kit es un prototipo formativo independiente (UF2406). No está afiliado
+          a Protección Civil ni a la Unión Europea. Los artículos, precios, reservas y pedidos
+          son de referencia: no se realizan pagos ni envíos reales. Para emergencias, sigue
+          siempre las indicaciones de los servicios oficiales.
         </p>
       </div>
     </div>
