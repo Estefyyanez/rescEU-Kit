@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}Checkout Simulado · rescEU-Kit{% endblock %}
+{% block title %}Finalizar solicitud · rescEU-Kit{% endblock %}
 
 {% block content %}
 <section class="section">
   <div class="container">
     <div class="section-header">
-      <h1>Confirmación de pedido simulado</h1>
-      <p>No existe pasarela de pago ni cobro real. Los datos de contacto de prueba se cifran en base de datos.</p>
+      <h1>Finalizar solicitud de preparación</h1>
+      <p>Revisa los artículos y completa los datos para generar tu ficha familiar personalizada.</p>
     </div>
 
-    <div class="steps-bar" aria-label="Pasos del proceso simulado">
+    <div class="steps-bar" aria-label="Pasos de la solicitud">
       <span class="step-pill">1. Revisión del carrito</span>
-      <span class="step-pill active">2. Datos simulados</span>
+      <span class="step-pill active">2. Datos para la ficha</span>
       <span class="step-pill">3. Confirmación y Ficha PDF</span>
     </div>
 
     <div class="alert alert-warning" style="margin-bottom:24px;">
-      <strong>Compra exclusivamente simulada:</strong> Al confirmar este formulario se descontará el stock de demostración dentro de una transacción segura y podrás descargar tu Ficha de Resiliencia en PDF.
+      <strong>Importante:</strong> Esta solicitud es exclusivamente una demostración. No se realizará ningún pago, compra ni envío real. Se actualizará el inventario de prueba y podrás descargar tu ficha familiar en PDF. Utiliza datos ficticios.
     </div>
 
     <div class="grid-2" style="align-items:start;">
       <div class="card">
-        <h2 style="margin-top:0;">Datos orientativos para la ficha</h2>
+        <h2 style="margin-top:0;">Personaliza tu ficha familiar</h2>
         <form method="post">
           {% csrf_token %}
           <div class="form-group">
@@ -32,7 +32,7 @@
           <div class="form-group">
             <label for="id_telefono">{{ form.telefono.label }}</label>
             {{ form.telefono }}
-            <span class="help-text">Protegido con cifrado Fernet en reposo (RGPD). No usar datos reales.</span>
+            <span class="help-text">La información se almacena cifrada. Para esta demostración utiliza únicamente datos ficticios.</span>
           </div>
           <div class="form-group">
             <label for="id_direccion">{{ form.direccion.label }}</label>
@@ -50,11 +50,11 @@
           </div>
           {% if form.errors %}
             <div class="alert alert-error" style="margin-bottom:14px;">
-              Revisa los campos obligatorios para confirmar la simulación.
+              Revisa los campos obligatorios para continuar.
             </div>
           {% endif %}
           <button class="btn btn-primary btn-lg" style="width:100%;" type="submit">
-            Confirmar pedido simulado
+            Confirmar solicitud de ejemplo
           </button>
         </form>
       </div>
@@ -69,7 +69,7 @@
           {% endfor %}
         </ul>
         <p style="font-size:1.3rem; font-weight:800; color:var(--navy);">
-          Total simulado: {{ resumen.total_importe }} €
+          Total de referencia: {{ resumen.total_importe }} €
         </p>
 
         <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">

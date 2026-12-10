@@ -6,16 +6,16 @@
 <section class="section">
   <div class="container">
     <div class="section-header">
-      <h1>Panel administrativo de inventario y Alerta Roja simulada</h1>
+      <h1>Centro de gestión de inventario y alertas</h1>
       <p>
-        Simulación académica de control de existencias y reserva para Protección Civil.
-        No gestiona reservas reales de autoridades públicas.
+        Gestiona las existencias, las reservas y los bloqueos del inventario de prueba.
+        <strong>Las alertas son simulacros, no comunicaciones oficiales de emergencia.</strong>
       </p>
     </div>
 
     <div class="grid-4" style="margin-bottom:24px;">
       <div class="card">
-        <span class="help-text">Estado operativo simulado</span>
+        <span class="help-text">Estado operativo del simulacro</span>
         <div style="margin-top:8px;">
           {% if estado_alerta.activa %}
             <span class="badge badge-danger" style="font-size:0.95rem;">ALERTA ROJA ACTIVA</span>
@@ -29,11 +29,11 @@
         <strong style="font-size:1.8rem; color:var(--navy);">{{ total_unidades }} ud.</strong>
       </div>
       <div class="card">
-        <span class="help-text">Reservado Protección Civil</span>
+        <span class="help-text">Reservado para atención prioritaria (simulacro)</span>
         <strong style="font-size:1.8rem; color:var(--amber);">{{ total_reservadas }} ud.</strong>
       </div>
       <div class="card">
-        <span class="help-text">Disponible para compra civil</span>
+        <span class="help-text">Disponible en el catálogo de prueba</span>
         <strong style="font-size:1.8rem; color:var(--green);">{{ total_disponibles }} ud.</strong>
         {% if kits_stock_bajo > 0 %}
           <span class="badge badge-warn">{{ kits_stock_bajo }} kit(s) con stock bajo/agotado</span>
@@ -42,7 +42,7 @@
     </div>
 
     <div class="card" style="margin-bottom:28px;">
-      <h2 style="margin-top:0;">Conmutador global de Alerta Roja simulada</h2>
+      <h2 style="margin-top:0;">Control de alerta del inventario (simulacro)</h2>
       {% if not estado_alerta.activa %}
         <form method="post" action="{% url 'toggle_alerta_roja' %}" data-confirm="¿Confirmas activar la Alerta Roja simulada? Puedes optar por bloquear los kits para venta civil.">
           {% csrf_token %}
@@ -57,7 +57,7 @@
                 <input type="checkbox" name="bloquear_todos" value="1" checked>
                 Bloquear todos los kits
               </label>
-              <button class="btn btn-danger" type="submit">Activar Alerta Roja simulada</button>
+              <button class="btn btn-danger" type="submit">Activar simulacro de alerta roja</button>
             </div>
           </div>
         </form>
@@ -67,7 +67,7 @@
           <input type="hidden" name="accion" value="desactivar">
           <input type="hidden" name="desbloquear_todos" value="1">
           <p><strong>Motivo actual:</strong> {{ estado_alerta.motivo }}</p>
-          <button class="btn btn-primary" type="submit">Desactivar Alerta Roja y desbloquear catálogo</button>
+          <button class="btn btn-primary" type="submit">Finalizar simulacro y desbloquear catálogo</button>
         </form>
       {% endif %}
     </div>
@@ -80,7 +80,7 @@
             <th>Kit / SKU</th>
             <th>Estado</th>
             <th>Stock total</th>
-            <th>Reservado PC</th>
+            <th>Reserva prioritaria</th>
             <th>Disponible</th>
             <th>Bloqueo individual</th>
           </tr>

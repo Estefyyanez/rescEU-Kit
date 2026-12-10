@@ -7,23 +7,24 @@
   <div class="container">
     <div class="steps-bar" aria-label="Pasos completados">
       <span class="step-pill">1. Revisión del carrito</span>
-      <span class="step-pill">2. Datos simulados</span>
+      <span class="step-pill">2. Datos para la ficha</span>
       <span class="step-pill active">3. Confirmación y Ficha PDF</span>
     </div>
 
     <div class="card" style="border-left:6px solid var(--green);">
-      <span class="badge badge-ok">Simulación completada</span>
+      <span class="badge badge-ok">Solicitud de ejemplo completada</span>
       <h1 style="margin:10px 0 8px; color:var(--navy);">
-        Pedido simulado confirmado: {{ pedido.codigo_pedido }}
+        Ficha preparada · Referencia {{ pedido.codigo_pedido }}
       </h1>
       <p>
-        Este pedido es una simulación académica sin cobro ni envío real. Ya puedes descargar
-        automáticamente tu <strong>Ficha de resiliencia familiar — 72 horas</strong> en PDF.
+        Tu solicitud de ejemplo se ha registrado correctamente y puedes descargar tu
+        <strong>Ficha de preparación familiar — 72 horas</strong> en PDF.
+        No se ha realizado ningún pago, compra ni envío real.
       </p>
 
       <div style="display:flex; gap:12px; flex-wrap:wrap; margin:18px 0;">
         <a class="btn btn-primary btn-lg" href="{% url 'descargar_pdf' pedido.codigo_pedido %}">
-          Descargar Ficha de Resiliencia (PDF)
+          Descargar ficha familiar (PDF)
         </a>
         <a class="btn btn-outline" href="{% url 'catalogo' %}">Volver al catálogo</a>
       </div>
@@ -38,7 +39,7 @@
               <li>{{ linea.cantidad }}× {{ linea.kit.nombre }} ({{ linea.subtotal }} €)</li>
             {% endfor %}
           </ul>
-          <p><strong>Total simulado:</strong> {{ pedido.total }} €</p>
+          <p><strong>Valor de referencia:</strong> {{ pedido.total }} €</p>
         </div>
         <div>
           <h2>Datos de la Ficha 72h</h2>

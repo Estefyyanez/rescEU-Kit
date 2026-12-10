@@ -6,14 +6,14 @@
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <span class="hero-kicker">Plataforma educativa de resiliencia familiar</span>
-      <h1>¿Está preparada tu familia para 72 horas?</h1>
+      <span class="hero-kicker">PREPARACIÓN FAMILIAR · 72 HORAS</span>
+      <h1>Tu familia, preparada para las próximas 72 horas</h1>
       <p>
-        Calcula de forma sencilla los litros de agua y calorías orientativas para tres días,
-        explora kits de ejemplo y genera una ficha familiar descargable en PDF.
+        Organiza lo esencial ante un imprevisto: calcula el agua y la energía que necesita tu hogar,
+        compara kits de preparación y descarga tu ficha familiar de 72 horas.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="{% url 'calculadora' %}">Calcula tu kit</a>
+        <a class="btn btn-primary btn-lg" href="{% url 'calculadora' %}">Planificar mi hogar</a>
         <a class="btn btn-outline btn-lg" href="{% url 'catalogo' %}">Explorar catálogo</a>
       </div>
     </div>
@@ -76,8 +76,8 @@
   <div class="container">
     <div class="section-header" style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:12px;">
       <div>
-        <h2>Catálogo de kits de demostración</h2>
-        <p>Cuatro categorías educativas para conocer los distintos escenarios de preparación.</p>
+        <h2>Kits para cada situación</h2>
+        <p>Explora cuatro soluciones orientativas para organizar tu preparación familiar.</p>
       </div>
       <a class="btn btn-secondary" href="{% url 'catalogo' %}">Ver todo el catálogo</a>
     </div>
@@ -93,7 +93,7 @@
         </div>
         <div style="margin-top:12px;">
           <p style="font-weight:800; color:var(--navy); margin:0 0 10px;">
-            {{ kit.precio }} € <span class="help-text">(simulado)</span>
+            {{ kit.precio }} € <span class="help-text">(precio de referencia)</span>
           </p>
           <a class="btn btn-outline btn-sm" style="width:100%;" href="{% url 'kit_detalle' kit.id %}">Ver ficha del kit</a>
         </div>
@@ -120,9 +120,9 @@
     </div>
 
     <div class="card">
-      <h3>Indicadores ilustrativos (datos de demostración)</h3>
+      <h3>Una preparación sencilla y práctica</h3>
       <p class="help-text" style="margin-top:0;">
-        Cifras exclusivamente ilustrativas con fines didácticos de la práctica académica:
+        Una guía clara para convertir la planificación en acciones concretas:
       </p>
       <div class="grid-2" style="gap:12px;">
         <div style="background:var(--surface-alt); padding:14px; border-radius:10px;">

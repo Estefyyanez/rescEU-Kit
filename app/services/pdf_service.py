@@ -1,8 +1,9 @@
-"""Servicio de generación de la Ficha de Resiliencia Familiar en PDF (RF-05)."""
+"""Servicio de generación de la Ficha de preparación familiar en PDF (RF-05)."""
 
 from io import BytesIO
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
@@ -32,7 +33,7 @@ def generar_ficha_resiliencia_pdf(pedido: Pedido) -> bytes:
         leftMargin=1.8 * cm,
         topMargin=1.6 * cm,
         bottomMargin=1.6 * cm,
-        title=f"Ficha de resiliencia familiar - {pedido.codigo_pedido}",
+        title=f"Ficha de preparación familiar - {pedido.codigo_pedido}",
     )
 
     estilos = getSampleStyleSheet()
@@ -42,56 +43,106 @@ def generar_ficha_resiliencia_pdf(pedido: Pedido) -> bytes:
     borde_suave = colors.HexColor("#CBD5E1")
     fondo_aviso = colors.HexColor("#FEF3C7")
 
+    estilo_marca = ParagraphStyle(
+        "RescEUMarca",
+        parent=estilos["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=9.5,
+        leading=13,
+        textColor=verde_azulado,
+        spaceAfter=2,
+    )
     estilo_titulo = ParagraphStyle(
         "RescEUTitulo",
         parent=estilos["Heading1"],
+        fontName="Helvetica-Bold",
         fontSize=18,
         leading=22,
         textColor=azul_marino,
-        spaceAfter=6,
+        spaceAfter=8,
     )
     estilo_subtitulo = ParagraphStyle(
         "RescEUSubtitulo",
         parent=estilos["Heading2"],
-        fontSize=12,
-        leading=16,
+        fontName="Helvetica-Bold",
+        fontSize=11.5,
+        leading=15,
         textColor=verde_azulado,
-        spaceBefore=12,
+        spaceBefore=14,
         spaceAfter=6,
     )
     estilo_normal = ParagraphStyle(
         "RescEUNormal",
         parent=estilos["Normal"],
-        fontSize=9.5,
+        fontName="Helvetica",
+        fontSize=9.2,
         leading=13.5,
         textColor=colors.HexColor("#1E293B"),
+        spaceAfter=4,
     )
     estilo_aviso = ParagraphStyle(
         "RescEUAviso",
         parent=estilos["Normal"],
+        fontName="Helvetica",
         fontSize=8.5,
         leading=12,
         textColor=colors.HexColor("#78350F"),
+    )
+    estilo_celda = ParagraphStyle(
+        "RescEUCelda",
+        parent=estilos["Normal"],
+        fontName="Helvetica",
+        fontSize=8.8,
+        leading=12,
+        textColor=colors.HexColor("#0F172A"),
+    )
+    estilo_celda_bold = ParagraphStyle(
+        "RescEUCeldaBold",
+        parent=estilo_celda,
+        fontName="Helvetica-Bold",
+        textColor=azul_marino,
+    )
+    estilo_celda_header = ParagraphStyle(
+        "RescEUCeldaHeader",
+        parent=estilo_celda,
+        fontName="Helvetica-Bold",
+        textColor=colors.white,
+    )
+    estilo_celda_header_right = ParagraphStyle(
+        "RescEUCeldaHeaderRight",
+        parent=estilo_celda_header,
+        alignment=TA_RIGHT,
+    )
+    estilo_celda_right = ParagraphStyle(
+        "RescEUCeldaRight",
+        parent=estilo_celda,
+        alignment=TA_RIGHT,
+    )
+    estilo_celda_check = ParagraphStyle(
+        "RescEUCeldaCheck",
+        parent=estilo_celda,
+        fontName="Helvetica-Bold",
+        textColor=verde_azulado,
     )
 
     elementos = []
 
     elementos.append(
-        Paragraph("rescEU-Kit · Prepárate para las próximas 72 horas", estilo_normal)
+        Paragraph("rescEU-Kit · Prepárate para las próximas 72 horas", estilo_marca)
     )
     elementos.append(
-        Paragraph("Ficha de resiliencia familiar — 72 horas", estilo_titulo)
+        Paragraph("Ficha de preparación familiar — 72 horas", estilo_titulo)
     )
 
     aviso_tabla = Table(
         [
             [
                 Paragraph(
-                    "<b>AVISO ACADÉMICO:</b> rescEU-Kit es un proyecto académico de "
-                    "demostración (UF2406). Este documento es exclusivamente informativo "
-                    "y orientativo; no constituye un servicio oficial de Protección Civil "
-                    "ni de la Unión Europea, ni sustituye recomendaciones médicas "
-                    "individualizadas.",
+                    "<b>AVISO INFORMATIVO:</b> Documento generado mediante el prototipo "
+                    "formativo rescEU-Kit con fines exclusivamente orientativos. No "
+                    "constituye un servicio oficial de Protección Civil ni de la Unión "
+                    "Europea, ni acredita una compra real o recomendación médica "
+                    "individualizada.",
                     estilo_aviso,
                 )
             ]
@@ -103,6 +154,74 @@ def generar_ficha_resiliencia_pdf(pedido: Pedido) -> bytes:
             [
                 ("BACKGROUND", (0, 0), (-1, -1), fondo_aviso),
                 ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#D97706")),
+                ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
+    elementos.append(aviso_tabla)
+    elementos.append(Spacer(1, 0.25 * cm))
+
+    # 1. Resumen familiar y cálculo de 72 horas (2 columnas con Paragraph para evitar solapes)
+    elementos.append(
+        Paragraph("1. Resumen familiar y cálculo de 72 horas", estilo_subtitulo)
+    )
+    fecha_str = pedido.creado_en.strftime("%d/%m/%Y %H:%M")
+    calorias_fmt = f"{pedido.calorias_72h_kcal:,}".replace(",", ".")
+    persona_txt = "persona" if pedido.total_personas == 1 else "personas"
+    adultos_txt = "adulto" if pedido.adultos == 1 else "adultos"
+    ninos_txt = "niño" if pedido.ninos == 1 else "niños"
+    mayores_txt = "persona mayor" if pedido.mayores == 1 else "personas mayores"
+
+    datos_resumen = [
+        [
+            Paragraph("Referencia de solicitud", estilo_celda_bold),
+            Paragraph(
+                f"{pedido.codigo_pedido} (operación simulada sin cobro ni envío real)",
+                estilo_celda,
+            ),
+        ],
+        [
+            Paragraph("Fecha de generación", estilo_celda_bold),
+            Paragraph(fecha_str, estilo_celda),
+        ],
+        [
+            Paragraph("Integrantes de la familia", estilo_celda_bold),
+            Paragraph(
+                f"{pedido.total_personas} {persona_txt} "
+                f"({pedido.adultos} {adultos_txt}, {pedido.ninos} {ninos_txt}, "
+                f"{pedido.mayores} {mayores_txt})",
+                estilo_celda,
+            ),
+        ],
+        [
+            Paragraph("Horizonte planificado", estilo_celda_bold),
+            Paragraph("72 horas (3 días)", estilo_celda),
+        ],
+        [
+            Paragraph("Agua potable recomendada", estilo_celda_bold),
+            Paragraph(
+                f"{pedido.agua_72h_litros} litros (3 L/persona/día × 3 días)",
+                estilo_celda,
+            ),
+        ],
+        [
+            Paragraph("Calorías totales estimadas", estilo_celda_bold),
+            Paragraph(
+                f"{calorias_fmt} kcal (2.000 kcal/persona/día × 3 días)",
+                estilo_celda,
+            ),
+        ],
+    ]
+    tabla_resumen = Table(datos_resumen, colWidths=[5.6 * cm, 11.8 * cm])
+    tabla_resumen.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), fondo_claro),
+                ("GRID", (0, 0), (-1, -1), 0.5, borde_suave),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("TOPPADDING", (0, 0), (-1, -1), 6),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
@@ -110,110 +229,94 @@ def generar_ficha_resiliencia_pdf(pedido: Pedido) -> bytes:
             ]
         )
     )
-    elementos.append(aviso_tabla)
-    elementos.append(Spacer(1, 0.35 * cm))
-
-    # Datos generales del hogar y cálculo 72h
-    elementos.append(Paragraph("1. Resumen familiar y cálculo de 72 horas", estilo_subtitulo))
-    fecha_str = pedido.creado_en.strftime("%d/%m/%Y %H:%M")
-    datos_resumen = [
-        ["Referencia de pedido simulado", pedido.codigo_pedido, "Fecha de generación", fecha_str],
-        [
-            "Integrantes de la familia",
-            f"{pedido.total_personas} persona(s) "
-            f"({pedido.adultos} adultos, {pedido.ninos} niños, {pedido.mayores} mayores)",
-            "Horizonte planificado",
-            "72 horas (3 días)",
-        ],
-        [
-            "Agua potable recomendada",
-            f"{pedido.agua_72h_litros} litros (3 L/persona/día × 3 días)",
-            "Calorías totales estimadas",
-            (
-                f"{pedido.calorias_72h_kcal:,} kcal "
-                "(2.000 kcal/persona/día × 3 días)"
-            ).replace(",", "."),
-        ],
-    ]
-    tabla_resumen = Table(datos_resumen, colWidths=[4.2 * cm, 5.2 * cm, 3.8 * cm, 4.2 * cm])
-    tabla_resumen.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (0, -1), fondo_claro),
-                ("BACKGROUND", (2, 0), (2, -1), fondo_claro),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#0F172A")),
-                ("GRID", (0, 0), (-1, -1), 0.5, borde_suave),
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ]
-        )
-    )
     elementos.append(tabla_resumen)
 
-    # Kits seleccionados
-    elementos.append(Paragraph("2. Kits seleccionados en la simulación", estilo_subtitulo))
-    filas_kits = [["Kit", "Categoría", "Cantidad", "Precio unit.", "Subtotal"]]
+    # 2. Kits seleccionados
+    elementos.append(
+        Paragraph("2. Kits incluidos en la solicitud (referencia)", estilo_subtitulo)
+    )
+    filas_kits = [
+        [
+            Paragraph("Kit", estilo_celda_header),
+            Paragraph("Categoría", estilo_celda_header),
+            Paragraph("Cant.", estilo_celda_header_right),
+            Paragraph("Precio unit.", estilo_celda_header_right),
+            Paragraph("Subtotal", estilo_celda_header_right),
+        ]
+    ]
     for linea in pedido.lineas.select_related("kit").all():
         filas_kits.append(
             [
-                linea.kit.nombre,
-                linea.kit.get_categoria_display(),
-                str(linea.cantidad),
-                f"{linea.precio_unitario:.2f} €",
-                f"{linea.subtotal:.2f} €",
+                Paragraph(linea.kit.nombre, estilo_celda),
+                Paragraph(linea.kit.get_categoria_display(), estilo_celda),
+                Paragraph(str(linea.cantidad), estilo_celda_right),
+                Paragraph(f"{linea.precio_unitario:.2f} €", estilo_celda_right),
+                Paragraph(f"{linea.subtotal:.2f} €", estilo_celda_right),
             ]
         )
-    filas_kits.append(["", "", "", "TOTAL SIMULADO", f"{pedido.total:.2f} €"])
+    filas_kits.append(
+        [
+            Paragraph("", estilo_celda),
+            Paragraph("", estilo_celda),
+            Paragraph("", estilo_celda),
+            Paragraph("TOTAL REF.", estilo_celda_bold),
+            Paragraph(f"{pedido.total:.2f} €", estilo_celda_right),
+        ]
+    )
 
-    tabla_kits = Table(filas_kits, colWidths=[5.8 * cm, 4.8 * cm, 2.0 * cm, 2.4 * cm, 2.4 * cm])
+    tabla_kits = Table(
+        filas_kits,
+        colWidths=[5.6 * cm, 4.8 * cm, 1.8 * cm, 2.6 * cm, 2.6 * cm],
+    )
     tabla_kits.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), azul_marino),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (3, -1), (-1, -1), "Helvetica-Bold"),
                 ("BACKGROUND", (3, -1), (-1, -1), fondo_claro),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
                 ("GRID", (0, 0), (-1, -2), 0.5, borde_suave),
                 ("BOX", (3, -1), (-1, -1), 0.75, azul_marino),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
             ]
         )
     )
     elementos.append(tabla_kits)
 
-    # Checklist de preparación
+    # 3. Checklist de preparación
     elementos.append(Paragraph("3. Checklist de preparación familiar", estilo_subtitulo))
     marcados = set(pedido.checklist_json or [])
     filas_check = []
     for clave, etiqueta in ELEMENTOS_CHECKLIST_BASE:
         estado_marca = "[X] Preparado" if clave in marcados else "[ ] Pendiente"
-        filas_check.append([estado_marca, etiqueta])
+        filas_check.append(
+            [
+                Paragraph(estado_marca, estilo_celda_check),
+                Paragraph(etiqueta, estilo_celda),
+            ]
+        )
 
     tabla_check = Table(filas_check, colWidths=[3.4 * cm, 14.0 * cm])
     tabla_check.setStyle(
         TableStyle(
             [
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (0, -1), verde_azulado),
                 ("GRID", (0, 0), (-1, -1), 0.4, borde_suave),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
             ]
         )
     )
     elementos.append(tabla_check)
 
-    # Recomendaciones prudentes
-    elementos.append(Paragraph("4. Recomendaciones generales y prudentes", estilo_subtitulo))
+    # 4. Recomendaciones prudentes
+    elementos.append(
+        Paragraph("4. Recomendaciones generales y prudentes", estilo_subtitulo)
+    )
     recomendaciones = [
         "• Revisa cada 6 meses la caducidad del agua, alimentos y pilas almacenadas.",
         "• Acuerda con tu familia un punto de encuentro cercano y un contacto fuera de tu zona.",
