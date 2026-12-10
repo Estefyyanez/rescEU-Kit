@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}rescEU-Kit · Prepárate para las próximas 72 horas{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app/css/styles.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <div class="academic-banner" role="region" aria-label="Aviso académico obligatorio">
+    <div class="container">
+      rescEU-Kit es un proyecto académico de demostración. No constituye un servicio oficial de Protección Civil ni de la Unión Europea. Los pedidos y pagos son simulados.
+    </div>
+  </div>
+
+  {% if estado_alerta_global and estado_alerta_global.activa %}
+  <div class="red-alert-banner" role="alert">
+    <div class="container">
+      SIMULACIÓN DE ALERTA ROJA ACTIVA: {{ estado_alerta_global.motivo }} · Algunas existencias están reservadas o bloqueadas temporalmente.
+    </div>
+  </div>
+  {% endif %}
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="Inicio rescEU-Kit">
+        <span>rescEU-Kit</span>
+        <span class="brand-badge">72h Demo</span>
+      </a>
+
+      <button id="btn-nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        Menú
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Navegación principal">
+        <a href="{% url 'home' %}">Inicio</a>
+        <a href="{% url 'calculadora' %}">Calculadora 72h</a>
+        <a href="{% url 'catalogo' %}">Catálogo</a>
+        <a href="{% url 'comparador' %}">Comparador</a>
+        <a href="{% url 'centro_educativo' %}">Centro educativo</a>
+        <a href="{% url 'test_preparacion' %}">Test</a>
+        <a href="{% url 'checklist' %}">Checklist</a>
+        <a class="nav-cart" href="{% url 'carrito' %}">Carrito ({{ carrito_total_unidades }})</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'perfil' %}">Mi perfil</a>
+          {% if user.is_staff %}
+            <a href="{% url 'panel_alerta' %}">Panel Alerta</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}">Entrar</a>
+        {% endif %}
+        <button id="btn-high-contrast" class="nav-btn contrast-btn" type="button" aria-pressed="false">
+          Alto contraste
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal">
+    {% if messages %}
+    <div class="container">
+      <ul class="messages-list" aria-live="polite">
+        {% for message in messages %}
+          <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container grid-3">
+      <div>
+        <h3 style="color:#ffffff; margin-top:0;">rescEU-Kit</h3>
+        <p>Prepárate para las próximas 72 horas. Plataforma educativa de resiliencia familiar, cálculo orientativo de suministros y simulación de inventario.</p>
+      </div>
+      <div>
+        <h4 style="color:#ffffff; margin-top:0;">Accesos rápidos</h4>
+        <ul style="list-style:none; padding:0; margin:0; display:grid; gap:6px;">
+          <li><a href="{% url 'calculadora' %}">Calculadora 72 horas</a></li>
+          <li><a href="{% url 'catalogo' %}">Catálogo de kits</a></li>
+          <li><a href="{% url 'centro_educativo' %}">Centro educativo de emergencias</a></li>
+          <li><a href="{% url 'checklist' %}">Checklist imprimible</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="color:#ffffff; margin-top:0;">Aviso académico</h4>
+        <p style="font-size:0.9rem;">
+          rescEU-Kit es un proyecto académico de demostración (UF2406 · IFCD0210).
+          No constituye un servicio oficial de Protección Civil ni de la Unión Europea.
+          Los pedidos y pagos son simulados.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'app/js/main.js' %}" defer></script>
+</body>
+</html>

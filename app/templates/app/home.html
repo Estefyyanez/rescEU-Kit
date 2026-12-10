@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}rescEU-Kit · Prepárate para las próximas 72 horas{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-kicker">Plataforma educativa de resiliencia familiar</span>
+      <h1>¿Está preparada tu familia para 72 horas?</h1>
+      <p>
+        Calcula de forma sencilla los litros de agua y calorías orientativas para tres días,
+        explora kits de ejemplo y genera una ficha familiar descargable en PDF.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'calculadora' %}">Calcula tu kit</a>
+        <a class="btn btn-outline btn-lg" href="{% url 'catalogo' %}">Explorar catálogo</a>
+      </div>
+    </div>
+
+    <div class="hero-panel" aria-label="Referencia orientativa para 72 horas">
+      <h2 style="margin-top:0; font-size:1.25rem; color:#ffffff;">Referencia base: 72 horas</h2>
+      <p style="margin-bottom:10px; font-size:0.95rem;">
+        Ejemplo ilustrativo para una familia de <strong>4 personas durante 3 días</strong>:
+      </p>
+      <div class="hero-metrics">
+        <div class="hero-metric-box">
+          <strong>36 litros</strong>
+          <span>Agua potable (3 L/persona/día × 3 días)</span>
+        </div>
+        <div class="hero-metric-box">
+          <strong>24.000 kcal</strong>
+          <span>Energía (2.000 kcal/persona/día × 3 días)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>¿Por qué planificar 72 horas?</h2>
+      <p>
+        Ante apagones prolongados, temporales o cortes temporales de suministro, contar con una reserva
+        básica organizada evita improvisaciones y facilita seguir las indicaciones oficiales.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <article class="card">
+        <h3>Agua potable</h3>
+        <p>Planifica al menos 3 litros por persona y día para hidratación e higiene básica durante tres días.</p>
+        <span class="badge badge-info">Pilar 1 · Hidratación</span>
+      </article>
+      <article class="card">
+        <h3>Alimentación</h3>
+        <p>Prioriza alimentos no perecederos, fáciles de preparar sin electricidad, aportando 2.000 kcal/día por persona.</p>
+        <span class="badge badge-ok">Pilar 2 · Energía</span>
+      </article>
+      <article class="card">
+        <h3>Energía y luz</h3>
+        <p>Linternas, pilas de repuesto, batería externa y radio portátil ayudan a mantener la comunicación en apagones.</p>
+        <span class="badge badge-warn">Pilar 3 · Autonomía</span>
+      </article>
+      <article class="card">
+        <h3>Primeros auxilios</h3>
+        <p>Un botiquín básico ordenado junto con medicación habitual y copias de documentos aporta tranquilidad.</p>
+        <span class="badge badge-danger">Pilar 4 · Salud</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2>Catálogo de kits de demostración</h2>
+        <p>Cuatro categorías educativas para conocer los distintos escenarios de preparación.</p>
+      </div>
+      <a class="btn btn-secondary" href="{% url 'catalogo' %}">Ver todo el catálogo</a>
+    </div>
+
+    <div class="grid-4">
+      {% for kit in kits_destacados %}
+      <article class="card">
+        <div>
+          <img class="kit-thumb" src="/static/{{ kit.imagen_static }}" alt="Ilustración de {{ kit.nombre }}" loading="lazy">
+          <span class="badge badge-info">{{ kit.get_categoria_display }}</span>
+          <h3 style="margin-top:8px;">{{ kit.nombre }}</h3>
+          <p style="font-size:0.92rem; color:var(--text-muted);">{{ kit.descripcion|truncatewords:18 }}</p>
+        </div>
+        <div style="margin-top:12px;">
+          <p style="font-weight:800; color:var(--navy); margin:0 0 10px;">
+            {{ kit.precio }} € <span class="help-text">(simulado)</span>
+          </p>
+          <a class="btn btn-outline btn-sm" style="width:100%;" href="{% url 'kit_detalle' kit.id %}">Ver ficha del kit</a>
+        </div>
+      </article>
+      {% empty %}
+      <p>No hay kits cargados todavía. Ejecuta <code>python manage.py seed_kits</code>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card">
+      <h3>Preparación familiar paso a paso</h3>
+      <p>
+        La preparación no consiste en acumular sin criterio, sino en conocer qué necesita tu hogar,
+        revisar caducidades cada seis meses y acordar un punto de encuentro familiar.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="{% url 'test_preparacion' %}">Hacer test rápido</a>
+        <a class="btn btn-outline" href="{% url 'centro_educativo' %}">Guías educativas</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Indicadores ilustrativos (datos de demostración)</h3>
+      <p class="help-text" style="margin-top:0;">
+        Cifras exclusivamente ilustrativas con fines didácticos de la práctica académica:
+      </p>
+      <div class="grid-2" style="gap:12px;">
+        <div style="background:var(--surface-alt); padding:14px; border-radius:10px;">
+          <strong style="font-size:1.4rem; color:var(--navy);">72 h</strong>
+          <div class="help-text">Horizonte orientativo de autonomía inicial</div>
+        </div>
+        <div style="background:var(--surface-alt); padding:14px; border-radius:10px;">
+          <strong style="font-size:1.4rem; color:var(--teal);">4 categorías</strong>
+          <div class="help-text">Familiar, Trauma, Blackout y Go Bag</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

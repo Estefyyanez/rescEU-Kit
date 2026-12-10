@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Administrativo Alerta Roja · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Panel administrativo de inventario y Alerta Roja simulada</h1>
+      <p>
+        Simulación académica de control de existencias y reserva para Protección Civil.
+        No gestiona reservas reales de autoridades públicas.
+      </p>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card">
+        <span class="help-text">Estado operativo simulado</span>
+        <div style="margin-top:8px;">
+          {% if estado_alerta.activa %}
+            <span class="badge badge-danger" style="font-size:0.95rem;">ALERTA ROJA ACTIVA</span>
+          {% else %}
+            <span class="badge badge-ok" style="font-size:0.95rem;">Operación Normal</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <span class="help-text">Stock físico total</span>
+        <strong style="font-size:1.8rem; color:var(--navy);">{{ total_unidades }} ud.</strong>
+      </div>
+      <div class="card">
+        <span class="help-text">Reservado Protección Civil</span>
+        <strong style="font-size:1.8rem; color:var(--amber);">{{ total_reservadas }} ud.</strong>
+      </div>
+      <div class="card">
+        <span class="help-text">Disponible para compra civil</span>
+        <strong style="font-size:1.8rem; color:var(--green);">{{ total_disponibles }} ud.</strong>
+        {% if kits_stock_bajo > 0 %}
+          <span class="badge badge-warn">{{ kits_stock_bajo }} kit(s) con stock bajo/agotado</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:28px;">
+      <h2 style="margin-top:0;">Conmutador global de Alerta Roja simulada</h2>
+      {% if not estado_alerta.activa %}
+        <form method="post" action="{% url 'toggle_alerta_roja' %}" data-confirm="¿Confirmas activar la Alerta Roja simulada? Puedes optar por bloquear los kits para venta civil.">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="activar">
+          <div class="grid-2" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="motivo-alerta">Motivo de la simulación</label>
+              <input id="motivo-alerta" class="form-control" type="text" name="motivo" value="Simulacro académico de emergencia meteorológica">
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <label style="display:flex; gap:6px; align-items:center;">
+                <input type="checkbox" name="bloquear_todos" value="1" checked>
+                Bloquear todos los kits
+              </label>
+              <button class="btn btn-danger" type="submit">Activar Alerta Roja simulada</button>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'toggle_alerta_roja' %}" data-confirm="¿Deseas desactivar la Alerta Roja simulada y restablecer el catálogo?">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="desactivar">
+          <input type="hidden" name="desbloquear_todos" value="1">
+          <p><strong>Motivo actual:</strong> {{ estado_alerta.motivo }}</p>
+          <button class="btn btn-primary" type="submit">Desactivar Alerta Roja y desbloquear catálogo</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <h2>Inventario por kit</h2>
+    <div class="table-wrap" style="margin-bottom:28px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kit / SKU</th>
+            <th>Estado</th>
+            <th>Stock total</th>
+            <th>Reservado PC</th>
+            <th>Disponible</th>
+            <th>Bloqueo individual</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kit in kits %}
+          <tr>
+            <td>
+              <strong>{{ kit.nombre }}</strong><br>
+              <span class="help-text">{{ kit.sku }}</span>
+            </td>
+            <td>
+              {% if kit.bloqueado_alerta %}
+                <span class="badge badge-danger">Alerta / Bloqueado</span>
+              {% elif kit.stock_disponible == 0 %}
+                <span class="badge badge-danger">Agotado</span>
+              {% elif kit.tiene_stock_bajo %}
+                <span class="badge badge-warn">Precaución (bajo)</span>
+              {% else %}
+                <span class="badge badge-ok">Normal</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{% url 'ajustar_stock' kit.id %}" style="display:flex; gap:6px;">
+                {% csrf_token %}
+                <input class="form-control" style="width:76px;" type="number" name="stock_total" value="{{ kit.stock_total }}" min="{{ kit.stock_reservado }}">
+                <button class="btn btn-outline btn-sm" type="submit">Guardar</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{% url 'reservar_stock' kit.id %}" style="display:flex; gap:6px;" data-confirm="¿Confirmas modificar la reserva para Protección Civil de {{ kit.nombre }}?">
+                {% csrf_token %}
+                <input class="form-control" style="width:76px;" type="number" name="stock_reservado" value="{{ kit.stock_reservado }}" min="0" max="{{ kit.stock_total }}">
+                <button class="btn btn-secondary btn-sm" type="submit">Reservar</button>
+              </form>
+            </td>
+            <td><strong>{{ kit.stock_disponible }}</strong></td>
+            <td>
+              <form method="post" action="{% url 'alternar_bloqueo_kit' kit.id %}" data-confirm="¿Confirmas cambiar el bloqueo de venta civil para {{ kit.nombre }}?">
+                {% csrf_token %}
+                {% if kit.bloqueado_alerta %}
+                  <input type="hidden" name="accion" value="desbloquear">
+                  <button class="btn btn-primary btn-sm" type="submit">Desbloquear</button>
+                {% else %}
+                  <input type="hidden" name="accion" value="bloquear">
+                  <button class="btn btn-danger btn-sm" type="submit">Bloquear</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Historial reciente de operaciones administrativas</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Acción</th>
+            <th>Detalle</th>
+            <th>Administrador</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in registros %}
+          <tr>
+            <td>{{ reg.creado_en|date:"d/m/Y H:i:s" }}</td>
+            <td><span class="badge badge-info">{{ reg.accion }}</span></td>
+            <td>{{ reg.detalle }}</td>
+            <td>{{ reg.usuario.username|default:"Sistema" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">Todavía no hay operaciones administrativas registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

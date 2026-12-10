@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Test de Preparación Familiar · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Test orientativo de preparación familiar</h1>
+      <p>
+        Marca con qué suministros cuenta ya tu hogar para identificar qué te faltaría de cara a 72 horas.
+        Esta herramienta es educativa y no constituye una evaluación oficial de seguridad.
+      </p>
+    </div>
+
+    <div class="card">
+      <form id="form-test-preparacion">
+        <div class="grid-2">
+          <label><input type="checkbox" data-label="Agua potable para 3 días"> Agua potable (3 L/persona/día)</label>
+          <label><input type="checkbox" data-label="Alimentos no perecederos"> Alimentos no perecederos (72h)</label>
+          <label><input type="checkbox" data-label="Linterna y pilas"> Linterna y pilas de repuesto</label>
+          <label><input type="checkbox" data-label="Radio portátil AM/FM"> Radio portátil AM/FM</label>
+          <label><input type="checkbox" data-label="Botiquín básico"> Botiquín básico y medicación</label>
+          <label><input type="checkbox" data-label="Batería externa cargada"> Batería externa (powerbank) cargada</label>
+          <label><input type="checkbox" data-label="Copia de documentos"> Copia de documentos en funda estanca</label>
+          <label><input type="checkbox" data-label="Mochila de evacuación"> Mochila de evacuación preparada</label>
+        </div>
+        <div style="margin-top:20px;">
+          <button class="btn btn-primary" type="submit">Ver nivel orientativo</button>
+        </div>
+      </form>
+
+      <div id="resultado-test-preparacion" style="margin-top:18px;" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

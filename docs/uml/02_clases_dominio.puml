@@ -1,0 +1,114 @@
+@startuml 02_clases_dominio_resceu_kit
+skinparam classAttributeIconSize 0
+
+title Diagrama de Clases del Dominio — rescEU-Kit (Coherente con app/models/)
+
+enum CategoriaKit {
+  FAMILIAR
+  TRAUMA
+  BLACKOUT
+  GOBAG
+}
+
+enum EstadoPedido {
+  CONFIRMADO
+  CANCELADO
+}
+
+enum NivelEstadoAlerta {
+  NORMAL
+  PRECAUCION
+  ALERTA_ROJA
+}
+
+class User {
+  +id: int
+  +username: str
+  +email: str
+  +is_staff: bool
+}
+
+class Kit {
+  +id: int
+  +sku: str
+  +nombre: str
+  +categoria: CategoriaKit
+  +descripcion: str
+  +contenido_orientativo: list
+  +precio: Decimal
+  +stock_total: int
+  +stock_reservado: int
+  +umbral_stock_bajo: int
+  +bloqueado_alerta: bool
+  --
+  +stock_disponible(): int
+  +tiene_stock_bajo(): bool
+  +estado_disponibilidad(): str
+}
+
+class CalculoResiliencia {
+  +id: int
+  +adultos: int
+  +ninos: int
+  +mayores: int
+  +total_personas: int
+  +litros_agua_72h: int
+  +calorias_kcal_72h: int
+  +creado_en: datetime
+}
+
+class Pedido {
+  +id: int
+  +codigo_pedido: str
+  +estado: EstadoPedido
+  +total: Decimal
+  +adultos: int
+  +ninos: int
+  +mayores: int
+  +agua_72h_litros: int
+  +calorias_72h_kcal: int
+  +checklist_json: list
+  +nombre_contacto_cifrado: str
+  +telefono_cifrado: str
+  +direccion_cifrada: str
+  +codigo_postal: str
+  +creado_en: datetime
+  --
+  +total_personas(): int
+}
+
+class LineaPedido {
+  +id: int
+  +cantidad: int
+  +precio_unitario: Decimal
+  +subtotal: Decimal
+}
+
+class EstadoAlerta {
+  +id: int
+  +activa: bool
+  +nivel: NivelEstadoAlerta
+  +motivo: str
+  +actualizado_en: datetime
+}
+
+class RegistroInventario {
+  +id: int
+  +accion: str
+  +detalle: str
+  +creado_en: datetime
+}
+
+User "0..1" --> "0..*" CalculoResiliencia : guarda
+User "0..1" --> "0..*" Pedido : realiza
+User "0..1" --> "0..*" EstadoAlerta : actualiza
+User "0..1" --> "0..*" RegistroInventario : ejecuta
+
+Pedido "1" *-- "1..*" LineaPedido : contiene
+LineaPedido "0..*" --> "1" Kit : referencia
+Kit "1" --> "0..*" RegistroInventario : audita
+Kit --> CategoriaKit
+Pedido --> EstadoPedido
+EstadoAlerta --> NivelEstadoAlerta
+
+@enduml

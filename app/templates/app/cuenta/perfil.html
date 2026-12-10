@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="card" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h1 style="margin:0;">Hola, {{ user.username }}</h1>
+        <p class="help-text" style="margin:4px 0 0;">
+          {% if user.is_staff %}Rol: Administrador (acceso al Panel de Alerta Roja){% else %}Rol: Usuario ciudadano de demostración{% endif %}
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        {% if user.is_staff %}
+          <a class="btn btn-secondary" href="{% url 'panel_alerta' %}">Ir al Panel Alerta Roja</a>
+        {% endif %}
+        <form method="post" action="{% url 'eliminar_datos_usuario' %}" data-confirm="¿Seguro que deseas borrar tus cálculos guardados y datos cifrados de prueba?">
+          {% csrf_token %}
+          <button class="btn btn-outline" type="submit">Borrar mis datos de prueba (RGPD)</button>
+        </form>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">Cerrar sesión</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-top:0;">Mis pedidos simulados</h2>
+        {% for pedido in pedidos %}
+          <div style="padding:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px;">
+            <strong>{{ pedido.codigo_pedido }}</strong> · {{ pedido.total }} €<br>
+            <span class="help-text">{{ pedido.creado_en|date:"d/m/Y H:i" }} · {{ pedido.total_personas }} persona(s)</span>
+            <div style="margin-top:8px; display:flex; gap:8px;">
+              <a class="btn btn-outline btn-sm" href="{% url 'pedido_confirmado' pedido.codigo_pedido %}">Ver detalle</a>
+              <a class="btn btn-primary btn-sm" href="{% url 'descargar_pdf' pedido.codigo_pedido %}">Descargar PDF</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="help-text">Aún no has completado pedidos simulados con esta cuenta.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Historial de cálculos 72h</h2>
+        {% for calc in calculos %}
+          <div style="padding:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px;">
+            <strong>{{ calc.total_personas }} persona(s)</strong>: {{ calc.litros_agua_72h }} L agua · {{ calc.calorias_kcal_72h }} kcal<br>
+            <span class="help-text">{{ calc.creado_en|date:"d/m/Y H:i" }}</span>
+          </div>
+        {% empty %}
+          <p class="help-text">Guarda un resultado desde la Calculadora 72h para verlo aquí.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

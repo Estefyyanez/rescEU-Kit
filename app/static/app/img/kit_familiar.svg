@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t1">
+  <title id="t1">Ilustración orientativa Kit 72h Familiar</title>
+  <rect width="320" height="200" rx="16" fill="#EDF4F8"/>
+  <circle cx="265" cy="40" r="24" fill="#D4E8EE"/>
+  <rect x="64" y="54" width="192" height="106" rx="14" fill="#0F2942"/>
+  <rect x="74" y="64" width="172" height="86" rx="10" fill="#163A5C"/>
+  <path d="M126 54V42a10 10 0 0 1 10-10h48a10 10 0 0 1 10 10v12" fill="none" stroke="#0D7377" stroke-width="8" stroke-linecap="round"/>
+  <rect x="92" y="80" width="40" height="54" rx="8" fill="#38BDF8"/>
+  <rect x="103" y="72" width="18" height="10" rx="3" fill="#0D7377"/>
+  <rect x="144" y="84" width="44" height="50" rx="6" fill="#F59E0B"/>
+  <text x="166" y="114" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0F2942" text-anchor="middle">72H</text>
+  <rect x="198" y="86" width="32" height="48" rx="6" fill="#14B8A6"/>
+  <circle cx="214" cy="104" r="7" fill="#FFFFFF"/>
+</svg>

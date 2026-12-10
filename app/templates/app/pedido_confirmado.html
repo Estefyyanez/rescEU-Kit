@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Pedido Confirmado {{ pedido.codigo_pedido }} · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="steps-bar" aria-label="Pasos completados">
+      <span class="step-pill">1. Revisión del carrito</span>
+      <span class="step-pill">2. Datos simulados</span>
+      <span class="step-pill active">3. Confirmación y Ficha PDF</span>
+    </div>
+
+    <div class="card" style="border-left:6px solid var(--green);">
+      <span class="badge badge-ok">Simulación completada</span>
+      <h1 style="margin:10px 0 8px; color:var(--navy);">
+        Pedido simulado confirmado: {{ pedido.codigo_pedido }}
+      </h1>
+      <p>
+        Este pedido es una simulación académica sin cobro ni envío real. Ya puedes descargar
+        automáticamente tu <strong>Ficha de resiliencia familiar — 72 horas</strong> en PDF.
+      </p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin:18px 0;">
+        <a class="btn btn-primary btn-lg" href="{% url 'descargar_pdf' pedido.codigo_pedido %}">
+          Descargar Ficha de Resiliencia (PDF)
+        </a>
+        <a class="btn btn-outline" href="{% url 'catalogo' %}">Volver al catálogo</a>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+      <div class="grid-2">
+        <div>
+          <h2>Kits incluidos</h2>
+          <ul>
+            {% for linea in lineas %}
+              <li>{{ linea.cantidad }}× {{ linea.kit.nombre }} ({{ linea.subtotal }} €)</li>
+            {% endfor %}
+          </ul>
+          <p><strong>Total simulado:</strong> {{ pedido.total }} €</p>
+        </div>
+        <div>
+          <h2>Datos de la Ficha 72h</h2>
+          <p>
+            <strong>Integrantes:</strong> {{ pedido.total_personas }} persona(s)<br>
+            <strong>Agua estimada (72h):</strong> {{ pedido.agua_72h_litros }} litros<br>
+            <strong>Calorías estimadas (72h):</strong> {{ pedido.calorias_72h_kcal }} kcal
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

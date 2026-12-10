@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t4">
+  <title id="t4">Ilustración orientativa Mochila de Evacuación Rápida Go Bag</title>
+  <rect width="320" height="200" rx="16" fill="#ECFDF5"/>
+  <path d="M128 50V36a10 10 0 0 1 10-10h44a10 10 0 0 1 10 10v14" fill="none" stroke="#0F2942" stroke-width="8" stroke-linecap="round"/>
+  <rect x="96" y="46" width="128" height="122" rx="28" fill="#0D7377"/>
+  <rect x="112" y="96" width="96" height="54" rx="12" fill="#0F2942"/>
+  <rect x="112" y="114" width="96" height="8" fill="#F59E0B"/>
+  <circle cx="160" cy="72" r="10" fill="#FFFFFF"/>
+</svg>

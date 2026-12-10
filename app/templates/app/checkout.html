@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout Simulado · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Confirmación de pedido simulado</h1>
+      <p>No existe pasarela de pago ni cobro real. Los datos de contacto de prueba se cifran en base de datos.</p>
+    </div>
+
+    <div class="steps-bar" aria-label="Pasos del proceso simulado">
+      <span class="step-pill">1. Revisión del carrito</span>
+      <span class="step-pill active">2. Datos simulados</span>
+      <span class="step-pill">3. Confirmación y Ficha PDF</span>
+    </div>
+
+    <div class="alert alert-warning" style="margin-bottom:24px;">
+      <strong>Compra exclusivamente simulada:</strong> Al confirmar este formulario se descontará el stock de demostración dentro de una transacción segura y podrás descargar tu Ficha de Resiliencia en PDF.
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h2 style="margin-top:0;">Datos orientativos para la ficha</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_nombre">{{ form.nombre.label }}</label>
+            {{ form.nombre }}
+          </div>
+          <div class="form-group">
+            <label for="id_telefono">{{ form.telefono.label }}</label>
+            {{ form.telefono }}
+            <span class="help-text">Protegido con cifrado Fernet en reposo (RGPD). No usar datos reales.</span>
+          </div>
+          <div class="form-group">
+            <label for="id_direccion">{{ form.direccion.label }}</label>
+            {{ form.direccion }}
+          </div>
+          <div class="form-group">
+            <label for="id_codigo_postal">{{ form.codigo_postal.label }}</label>
+            {{ form.codigo_postal }}
+          </div>
+          <div class="form-group">
+            <label style="display:flex; gap:10px; align-items:flex-start;">
+              {{ form.confirmar_simulacion }}
+              <span>{{ form.confirmar_simulacion.label }}</span>
+            </label>
+          </div>
+          {% if form.errors %}
+            <div class="alert alert-error" style="margin-bottom:14px;">
+              Revisa los campos obligatorios para confirmar la simulación.
+            </div>
+          {% endif %}
+          <button class="btn btn-primary btn-lg" style="width:100%;" type="submit">
+            Confirmar pedido simulado
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Resumen de artículos</h2>
+        <ul>
+          {% for item in resumen.items %}
+            <li>
+              <strong>{{ item.cantidad }}× {{ item.kit.nombre }}</strong> — {{ item.subtotal }} €
+            </li>
+          {% endfor %}
+        </ul>
+        <p style="font-size:1.3rem; font-weight:800; color:var(--navy);">
+          Total simulado: {{ resumen.total_importe }} €
+        </p>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+        <h3 style="margin-top:0;">Cálculo 72h vinculado</h3>
+        {% if calculo_sesion %}
+          <p>
+            Familia de <strong>{{ calculo_sesion.total_personas }} persona(s)</strong>:
+            {{ calculo_sesion.litros_agua_total }} L de agua y {{ calculo_sesion.calorias_totales }} kcal.
+          </p>
+        {% else %}
+          <p class="help-text">
+            Si no has usado la calculadora aún, se aplicará la referencia base de 1 persona (9 L y 6.000 kcal).
+            <a href="{% url 'calculadora' %}">Calcular ahora</a>.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

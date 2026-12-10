@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ kit.nombre }} · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'catalogo' %}">&larr; Volver al catálogo</a></p>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <img src="/static/{{ kit.imagen_static }}" alt="Ilustración de {{ kit.nombre }}" style="width:100%; border-radius:10px;">
+      </div>
+
+      <div class="card">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span class="badge badge-info">{{ kit.get_categoria_display }}</span>
+          <span class="badge badge-info">SKU: {{ kit.sku }}</span>
+          {% if kit.etiqueta %}
+            <span class="badge badge-ok">{{ kit.etiqueta }}</span>
+          {% endif %}
+        </div>
+
+        <h1 style="margin:0 0 10px; color:var(--navy);">{{ kit.nombre }}</h1>
+        <p>{{ kit.descripcion }}</p>
+
+        <h2 style="font-size:1.1rem; color:var(--navy);">Contenido orientativo</h2>
+        <ul>
+          {% for item in kit.contenido_orientativo %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+
+        <div style="background:var(--surface-alt); padding:14px; border-radius:10px; margin:14px 0;">
+          <strong>Disponibilidad en almacén (simulación):</strong><br>
+          Stock total: {{ kit.stock_total }} ·
+          Reservado Protección Civil: {{ kit.stock_reservado }} ·
+          <strong>Stock disponible: {{ kit.stock_disponible }}</strong>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <strong style="font-size:1.6rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(ficticio)</span></strong>
+
+          {% if kit.bloqueado_alerta %}
+            <span class="badge badge-danger">Bloqueado por Alerta Roja simulada</span>
+          {% elif kit.stock_disponible == 0 %}
+            <span class="badge badge-danger">Sin existencias disponibles</span>
+          {% else %}
+            <form method="post" action="{% url 'agregar_carrito' kit.id %}" style="display:flex; gap:8px; align-items:center;">
+              {% csrf_token %}
+              <label for="cantidad-detalle" style="font-weight:700;">Cantidad:</label>
+              <input id="cantidad-detalle" class="form-control" style="width:84px;" type="number" name="cantidad" value="1" min="1" max="{{ kit.stock_disponible }}">
+              <button class="btn btn-primary" type="submit">Añadir al carrito</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if relacionados %}
+    <div style="margin-top:36px;">
+      <h2>Otros kits del catálogo</h2>
+      <div class="grid-3">
+        {% for rel in relacionados %}
+        <article class="card">
+          <span class="badge badge-info">{{ rel.get_categoria_display }}</span>
+          <h3 style="margin-top:8px;">{{ rel.nombre }}</h3>
+          <p class="help-text">{{ rel.precio }} € · {{ rel.stock_disponible }} disp.</p>
+          <a class="btn btn-outline btn-sm" href="{% url 'kit_detalle' rel.id %}">Ver ficha</a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

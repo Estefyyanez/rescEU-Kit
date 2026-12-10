@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Comparador de Kits · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Comparador sencillo de kits</h1>
+      <p>Compara capacidad orientativa, peso aproximado, precio simulado y stock disponible.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kit</th>
+            <th>Categoría</th>
+            <th>Personas orientativas</th>
+            <th>Peso aprox.</th>
+            <th>Disponible</th>
+            <th>Precio simulado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kit in kits %}
+          <tr>
+            <td><strong>{{ kit.nombre }}</strong></td>
+            <td>{{ kit.get_categoria_display }}</td>
+            <td>{{ kit.personas_recomendadas }} persona(s)</td>
+            <td>{{ kit.peso_kg }} kg</td>
+            <td>
+              {% if kit.bloqueado_alerta %}
+                <span class="badge badge-danger">Bloqueado</span>
+              {% else %}
+                {{ kit.stock_disponible }} ud.
+              {% endif %}
+            </td>
+            <td><strong>{{ kit.precio }} €</strong></td>
+            <td><a class="btn btn-outline btn-sm" href="{% url 'kit_detalle' kit.id %}">Ver</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

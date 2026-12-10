@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Carrito simulado · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Carrito de preparación (simulación)</h1>
+      <p>Revisa tus kits y verifica las existencias disponibles antes de confirmar el pedido simulado.</p>
+    </div>
+
+    <div class="steps-bar" aria-label="Pasos del proceso simulado">
+      <span class="step-pill active">1. Revisión del carrito</span>
+      <span class="step-pill">2. Datos simulados</span>
+      <span class="step-pill">3. Confirmación y Ficha PDF</span>
+    </div>
+
+    {% if resumen.items %}
+      <div class="table-wrap" style="margin-bottom:24px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kit</th>
+              <th>Disponible</th>
+              <th>Precio unit.</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+              <th>Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in resumen.items %}
+            <tr>
+              <td>
+                <strong>{{ item.kit.nombre }}</strong><br>
+                <span class="help-text">{{ item.kit.get_categoria_display }}</span>
+                {% if item.incidencia %}
+                  <div class="badge badge-danger" style="margin-top:4px;">{{ item.incidencia }}</div>
+                {% endif %}
+              </td>
+              <td>{{ item.kit.stock_disponible }} ud.</td>
+              <td>{{ item.kit.precio }} €</td>
+              <td>
+                <form method="post" action="{% url 'actualizar_carrito' item.kit.id %}" style="display:flex; gap:6px; align-items:center;">
+                  {% csrf_token %}
+                  <label class="skip-link" for="qty-{{ item.kit.id }}">Cantidad</label>
+                  <input id="qty-{{ item.kit.id }}" class="form-control" style="width:76px;" type="number" name="cantidad" value="{{ item.cantidad }}" min="0" max="{{ item.kit.stock_disponible }}">
+                  <button class="btn btn-outline btn-sm" type="submit">Actualizar</button>
+                </form>
+              </td>
+              <td><strong>{{ item.subtotal }} €</strong></td>
+              <td>
+                <form method="post" action="{% url 'eliminar_carrito' item.kit.id %}">
+                  {% csrf_token %}
+                  <button class="btn btn-danger btn-sm" type="submit">Quitar</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="help-text">Importe total simulado (sin cobro real)</span>
+          <div style="font-size:1.7rem; font-weight:800; color:var(--navy);">{{ resumen.total_importe }} €</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-outline" href="{% url 'catalogo' %}">Seguir viendo kits</a>
+          {% if resumen.hay_incidencias %}
+            <button class="btn btn-primary" type="button" disabled>Corrige incidencias de stock</button>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="{% url 'checkout' %}">Continuar al checkout simulado</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card" style="text-align:center; padding:42px 24px;">
+        <h2>Tu carrito simulado está vacío</h2>
+        <p>Calcula las necesidades de tu hogar o explora las cuatro categorías de kits.</p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="{% url 'calculadora' %}">Ir a la calculadora 72h</a>
+          <a class="btn btn-outline" href="{% url 'catalogo' %}">Explorar catálogo</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

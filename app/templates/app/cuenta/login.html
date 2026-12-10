@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:520px;">
+    <div class="card">
+      <h1 style="margin-top:0;">Iniciar sesión</h1>
+      <p class="help-text">Accede a tu área de usuario para consultar pedidos simulados o al panel administrativo si tienes permisos.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="alert alert-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom:12px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button class="btn btn-primary" style="width:100%;" type="submit">Entrar</button>
+      </form>
+
+      <p style="margin-top:16px; text-align:center;">
+        ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate aquí</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

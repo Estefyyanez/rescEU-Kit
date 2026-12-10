@@ -1,0 +1,40 @@
+@startuml 01_casos_de_uso_resceu_kit
+left to right direction
+skinparam packageStyle rectangle
+
+title Diagrama de Casos de Uso — rescEU-Kit (Plataforma Académica 72h)
+
+actor "Ciudadano / Visitante" as Ciudadano
+actor "Usuario Registrado" as Usuario
+actor "Administrador (Staff)" as Admin
+
+Usuario -|> Ciudadano
+
+rectangle "Plataforma Web rescEU-Kit (Django)" {
+  usecase "CU-01: Calcular necesidades 72h\n(Agua y Calorías)" as CU01
+  usecase "CU-02: Explorar catálogo\ny comparar kits" as CU02
+  usecase "CU-03: Gestionar carrito\ny checkout simulado" as CU03
+  usecase "CU-03a: Validar stock disponible\ny bloqueo de alerta" as CU03a
+  usecase "CU-04: Descargar Ficha de\nResiliencia en PDF" as CU04
+  usecase "CU-05: Consultar perfil,\npedidos y cálculos" as CU05
+  usecase "CU-06: Reservar stock para\nProtección Civil" as CU06
+  usecase "CU-07: Activar / Desactivar\nAlerta Roja simulada" as CU07
+  usecase "CU-08: Registrar auditoría\nde inventario" as CU08
+}
+
+Ciudadano --> CU01
+Ciudadano --> CU02
+Ciudadano --> CU03
+Ciudadano --> CU04
+
+Usuario --> CU05
+
+Admin --> CU06
+Admin --> CU07
+
+CU03 ..> CU03a : <<include>>
+CU04 ..> CU03 : <<extend>>\n[tras confirmar pedido simulado]
+CU06 ..> CU08 : <<include>>
+CU07 ..> CU08 : <<include>>
+
+@enduml

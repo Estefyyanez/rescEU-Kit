@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Error del servidor · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    <div class="card" style="text-align:center;">
+      <h1>500 — Error interno temporal</h1>
+      <p>Se ha producido una incidencia inesperada al procesar tu solicitud. Inténtalo de nuevo en unos instantes.</p>
+      <a class="btn btn-primary" href="{% url 'home' %}">Volver al inicio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Checklist Interactivo · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Checklist interactivo de preparación 72h</h1>
+      <p>Marca los elementos que ya tienes preparados. Puedes imprimir esta página o guardar tu progreso para incluirlo en tu Ficha PDF.</p>
+    </div>
+
+    <form method="post" class="card">
+      {% csrf_token %}
+      <div style="display:grid; gap:12px;">
+        {% for clave, etiqueta in elementos_checklist %}
+        <label style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--surface-alt); border-radius:8px; cursor:pointer;">
+          <input type="checkbox" name="elementos" value="{{ clave }}" {% if clave in marcados %}checked{% endif %}>
+          <span>{{ etiqueta }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+        <button class="btn btn-primary" type="submit">Guardar checklist para el PDF</button>
+        <button class="btn btn-outline" type="button" onclick="window.print()">Imprimir checklist</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

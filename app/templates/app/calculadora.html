@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Calculadora 72h · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1>Calculadora de necesidades para 72 horas</h1>
+      <p>
+        Introduce cuántas personas componen tu hogar para calcular el agua y las calorías
+        orientativas para tres días (3 L/persona/día y 2.000 kcal/persona/día).
+      </p>
+    </div>
+
+    <div class="alert alert-warning" style="margin-bottom:24px;">
+      Nota académica: estos resultados son cálculos orientativos con fines educativos.
+      No sustituyen recomendaciones médicas o nutricionales individualizadas.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-top:0; color:var(--navy);">Integrantes del hogar</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_adultos">Adultos</label>
+            {{ form.adultos }}
+          </div>
+          <div class="form-group">
+            <label for="id_ninos">Niños</label>
+            {{ form.ninos }}
+          </div>
+          <div class="form-group">
+            <label for="id_mayores">Personas mayores</label>
+            {{ form.mayores }}
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom:14px;">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit">Calcular necesidades</button>
+            <button class="btn btn-secondary" type="submit" name="guardar_ficha" value="1">
+              Incorporar a la ficha familiar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h2 style="margin-top:0; color:var(--navy);">Resultado orientativo (72 horas)</h2>
+        <p id="live-personas" class="badge badge-info">
+          {{ resultado.total_personas }} persona(s) · 3 días (72 h)
+        </p>
+
+        <div class="grid-2" style="margin:16px 0;">
+          <div style="background:var(--teal-soft); padding:16px; border-radius:10px;">
+            <span class="help-text">Agua potable total</span>
+            <div id="live-agua" style="font-size:1.85rem; font-weight:800; color:var(--navy);">
+              {{ resultado.litros_agua_total }} L
+            </div>
+            <span class="help-text">{{ resultado.litros_por_dia }} L/día</span>
+          </div>
+          <div style="background:var(--amber-soft); padding:16px; border-radius:10px;">
+            <span class="help-text">Energía alimentaria total</span>
+            <div id="live-kcal" style="font-size:1.85rem; font-weight:800; color:#78350f;">
+              {{ resultado.calorias_totales }} kcal
+            </div>
+            <span class="help-text">{{ resultado.calorias_por_dia }} kcal/día</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <p style="margin:0 0 6px; font-weight:700;">Distribución visual (3 días)</p>
+          <div class="help-text">Reserva hídrica (33% por día)</div>
+          <div class="bar-track" style="margin-bottom:10px;"><div class="bar-fill-water" style="width:100%;"></div></div>
+          <div class="help-text">Reserva calórica (33% por día)</div>
+          <div class="bar-track"><div class="bar-fill-kcal" style="width:100%;"></div></div>
+        </div>
+
+        <p id="live-formula" class="help-text">
+          Agua = {{ resultado.total_personas }} × 3 L × 3 días = {{ resultado.litros_agua_total }} L ·
+          Energía = {{ resultado.total_personas }} × 2.000 kcal × 3 días = {{ resultado.calorias_totales }} kcal
+        </p>
+      </div>
+    </div>
+
+    {% if recomendaciones %}
+    <div style="margin-top:34px;">
+      <h2>Kits recomendados para tu cálculo</h2>
+      <div class="grid-4">
+        {% for rec in recomendaciones %}
+        <article class="card">
+          <div>
+            <span class="badge badge-ok">Sugerido: {{ rec.unidades_sugeridas }} ud.</span>
+            <h3 style="margin-top:8px;">{{ rec.kit.nombre }}</h3>
+            <p class="help-text">{{ rec.motivo }}</p>
+          </div>
+          <div style="display:grid; gap:8px; margin-top:10px;">
+            <a class="btn btn-outline btn-sm" href="{% url 'kit_detalle' rec.kit.id %}">Ver kit</a>
+            <form method="post" action="{% url 'agregar_carrito' rec.kit.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="cantidad" value="{{ rec.unidades_sugeridas }}">
+              <input type="hidden" name="next" value="{% url 'carrito' %}">
+              <button class="btn btn-primary btn-sm" style="width:100%;" type="submit">
+                Añadir {{ rec.unidades_sugeridas }} al carrito
+              </button>
+            </form>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

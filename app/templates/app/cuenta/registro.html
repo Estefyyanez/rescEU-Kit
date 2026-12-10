@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:520px;">
+    <div class="card">
+      <h1 style="margin-top:0;">Crear cuenta de demostración</h1>
+      <p class="help-text">Guarda tu historial de cálculos 72h y pedidos simulados.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <span class="help-text">{{ field.help_text|safe }}</span>
+            {% endif %}
+            {% if field.errors %}
+              <div class="alert alert-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary" style="width:100%;" type="submit">Registrarme</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+@startuml 03_secuencia_checkout_resceu_kit
+autonumber
+skinparam responseMessageBelowArrow true
+
+title Diagrama de Secuencia — Checkout Simulado y Descarga PDF (rescEU-Kit)
+
+actor "Ciudadano" as C
+participant "checkout_view\n(app/views)" as V
+participant "pedido_service\n(app/services)" as PS
+participant "seguridad_service\n(Fernet RGPD)" as SS
+database "Base de Datos\n(SQLite / PostgreSQL)" as DB
+participant "pdf_service\n(ReportLab)" as PDF
+
+C -> V : POST /checkout/ (datos simulados)
+activate V
+
+V -> PS : confirmar_pedido_simulado(items, datos_contacto, calculo)
+activate PS
+
+PS -> DB : BEGIN TRANSACTION\nselect_for_update() sobre Kit
+activate DB
+DB --> PS : filas de Kit bloqueadas
+deactivate DB
+
+alt Kit bloqueado por Alerta Roja
+    PS --> V : AlertaRojaActivaError
+    V --> C : Mensaje de error claro + redirección a carrito
+else Stock disponible insuficiente (stock_total - stock_reservado < cantidad)
+    PS --> V : StockInsuficienteError (ROLLBACK)
+    V --> C : Mensaje indicando existencias disponibles
+else Stock válido
+    PS -> SS : cifrar_dato(nombre, telefono, direccion)
+    activate SS
+    SS --> PS : tokens cifrados Fernet
+    deactivate SS
+
+    PS -> DB : Crear Pedido + LineaPedido\nDescontar stock_total\nCOMMIT
+    activate DB
+    DB --> PS : Pedido confirmado
+    deactivate DB
+
+    PS --> V : Pedido (RESCEU-...)
+    deactivate PS
+
+    V -> V : vaciar_carrito() y guardar código en sesión
+    V --> C : Redirección a pedido_confirmado_view
+
+    C -> V : GET /pedido/<codigo>/pdf/
+    V -> PDF : generar_ficha_resiliencia_pdf(pedido)
+    activate PDF
+    PDF --> V : bytes PDF (%PDF-1.x)
+    deactivate PDF
+    V --> C : Descarga attachment application/pdf
+end
+
+deactivate V
+@enduml

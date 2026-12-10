@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Kits · rescEU-Kit{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header" style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h1>Catálogo segmentado de kits 72h</h1>
+        <p>Cuatro categorías de demostración académica. Ningún producto incluye certificaciones oficiales externas.</p>
+      </div>
+      <a class="btn btn-outline" href="{% url 'comparador' %}">Comparar kits</a>
+    </div>
+
+    <form method="get" class="card" style="margin-bottom:24px;">
+      <div class="grid-4" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="filtro-q">Buscar kit</label>
+          <input id="filtro-q" class="form-control" type="search" name="q" value="{{ consulta }}" placeholder="Nombre, SKU o descripción...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="filtro-cat">Categoría</label>
+          <select id="filtro-cat" class="form-control" name="categoria">
+            <option value="">Todas las categorías</option>
+            {% for clave, nombre in categorias %}
+              <option value="{{ clave }}" {% if categoria_activa == clave %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" name="disponibles" value="1" {% if solo_disponibles %}checked{% endif %}>
+            Solo con stock disponible
+          </label>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" type="submit">Filtrar</button>
+          <a class="btn btn-outline" href="{% url 'catalogo' %}">Limpiar</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid-2">
+      {% for kit in kits %}
+      <article class="card">
+        <div>
+          <img class="kit-thumb" src="/static/{{ kit.imagen_static }}" alt="Ilustración de {{ kit.nombre }}" loading="lazy">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="badge badge-info">{{ kit.get_categoria_display }}</span>
+            {% if kit.sku in skus_recomendados %}
+              <span class="badge badge-ok">Recomendado para tu cálculo</span>
+            {% endif %}
+            {% if kit.bloqueado_alerta %}
+              <span class="badge badge-danger">Bloqueado (Alerta Roja)</span>
+            {% elif kit.stock_disponible == 0 %}
+              <span class="badge badge-danger">Sin stock disponible</span>
+            {% elif kit.tiene_stock_bajo %}
+              <span class="badge badge-warn">Stock bajo ({{ kit.stock_disponible }} disp.)</span>
+            {% else %}
+              <span class="badge badge-ok">Disponible ({{ kit.stock_disponible }} ud.)</span>
+            {% endif %}
+          </div>
+
+          <h3>{{ kit.nombre }}</h3>
+          <p>{{ kit.descripcion }}</p>
+
+          <p class="help-text">
+            <strong>Stock total:</strong> {{ kit.stock_total }} ·
+            <strong>Reservado Protección Civil:</strong> {{ kit.stock_reservado }} ·
+            <strong>Disponible:</strong> {{ kit.stock_disponible }}
+          </p>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+          <strong style="font-size:1.25rem; color:var(--navy);">{{ kit.precio }} € <span class="help-text">(simulado)</span></strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-outline btn-sm" href="{% url 'kit_detalle' kit.id %}">Ficha técnica</a>
+            {% if not kit.bloqueado_alerta and kit.stock_disponible > 0 %}
+              <form method="post" action="{% url 'agregar_carrito' kit.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="cantidad" value="1">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn-primary btn-sm" type="submit">Añadir al carrito</button>
+              </form>
+            {% else %}
+              <button class="btn btn-outline btn-sm" type="button" disabled>No disponible</button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <div class="card" style="grid-column: 1 / -1; text-align:center;">
+        <h3>No se encontraron kits</h3>
+        <p>Prueba a cambiar los filtros o la búsqueda.</p>
+        <a class="btn btn-primary" href="{% url 'catalogo' %}">Mostrar todos los kits</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+# Entornos virtuales y caché Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Base de datos local y variables sensibles
+db.sqlite3
+db.sqlite3-journal
+.env
+*.pem
+*.key
+
+# Archivos generados y logs
+staticfiles/
+media/
+logs/*.log
+!logs/.gitkeep
+
+# Editores e IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+rescEU-Kit_PARA_GITHUB/
