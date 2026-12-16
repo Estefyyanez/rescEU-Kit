@@ -46,3 +46,35 @@ def test_descarga_pdf_en_vista_protegida_por_sesion(
     client.logout()
     resp_ajeno = client.get(f"/pedido/{pedido.codigo_pedido}/pdf/")
     assert resp_ajeno.status_code == 404
+
+
+def test_flujo_completo_checkout_web_y_descarga_pdf(client, kits_demo) -> None:
+    """Flujo web completo: carrito -> checkout -> confirmación -> descarga PDF."""
+    kit = kits_demo[CategoriaKit.FAMILIAR]
+    stock_inicial = kit.stock_total
+
+    resp_add = client.post(f"/carrito/agregar/{kit.id}/", {"cantidad": 1})
+    assert resp_add.status_code == 302
+
+    resp_checkout = client.post(
+        "/checkout/",
+        {
+            "nombre": "Familia Prueba",
+            "telefono": "600111222",
+            "direccion": "Calle Falsa 123",
+            "codigo_postal": "28001",
+            "confirmar_simulacion": "on",
+        },
+        follow=True,
+    )
+    assert resp_checkout.status_code == 200
+    pedido = resp_checkout.context["pedido"]
+    assert pedido.codigo_pedido.startswith("RESCEU-")
+
+    kit.refresh_from_db()
+    assert kit.stock_total == stock_inicial - 1
+
+    resp_pdf = client.get(f"/pedido/{pedido.codigo_pedido}/pdf/")
+    assert resp_pdf.status_code == 200
+    assert resp_pdf["Content-Type"] == "application/pdf"
+    assert resp_pdf.content.startswith(b"%PDF")

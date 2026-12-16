@@ -55,3 +55,31 @@ def test_cifrado_rgpd_en_reposo_sin_datos_en_texto_plano_ni_logs(
     assert nombre_secreto not in texto_logs
     assert telefono_secreto not in texto_logs
     assert direccion_secreta not in texto_logs
+
+
+def test_usuario_puede_borrar_sus_datos_personales_rgpd(
+    client,
+    kits_demo,
+    usuario_ciudadano,
+) -> None:
+    """El usuario autenticado puede eliminar sus cálculos y datos cifrados."""
+    from app.models import CalculoResiliencia, Pedido
+
+    kit = kits_demo[CategoriaKit.TRAUMA]
+    client.force_login(usuario_ciudadano)
+    client.post("/calculadora/", {"adultos": 2, "ninos": 0, "mayores": 0, "guardar_ficha": "1"})
+    pedido = confirmar_pedido_simulado(
+        items_solicitados={kit.id: 1},
+        datos_contacto={"nombre": "Dato Borrable", "telefono": "699888777"},
+        usuario=usuario_ciudadano,
+    )
+    assert CalculoResiliencia.objects.filter(usuario=usuario_ciudadano).count() == 1
+
+    resp = client.post("/cuenta/eliminar-datos/")
+    assert resp.status_code == 302
+    assert CalculoResiliencia.objects.filter(usuario=usuario_ciudadano).count() == 0
+
+    pedido_actualizado = Pedido.objects.get(pk=pedido.pk)
+    assert pedido_actualizado.nombre_contacto_cifrado == ""
+    assert pedido_actualizado.telefono_cifrado == ""
+    assert pedido_actualizado.direccion_cifrada == ""

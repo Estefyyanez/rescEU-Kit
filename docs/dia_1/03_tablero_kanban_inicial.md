@@ -7,3 +7,7 @@
 | **HU-06** (3 PH): Generación de Ficha de Resiliencia PDF (`RF-05`) | **HU-03** (2 PH): Diseño visual responsive y modo alto contraste | | |
 | **HU-07** (5 PH): Panel protegido de Alerta Roja y reserva (`RF-04`) | | | |
 | **HU-08** (5 PH): Excepciones propias, logging y pruebas `pytest` | | | |
+
+---
+
+> **Actualización histórica (16/12/2026):** Esta tabla refleja la fotografía inicial del Día 1. El tablero real publicado en [GitHub Projects](https://github.com/users/Estefyyanez/projects/3) (`rescEU-Kit #2` a `#14`) y su estado actual frente al repositorio se documentan en [docs/04_tablero_kanban.md](../04_tablero_kanban.md).

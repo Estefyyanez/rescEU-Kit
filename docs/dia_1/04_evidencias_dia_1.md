@@ -28,3 +28,13 @@ git add .
 git commit -m "chore: estructura inicial proyecto rescEU-Kit (Dia 1)"
 git checkout -b develop
 ```
+
+---
+
+## 3. Actualización del estado de publicación (16/12/2026)
+
+Aunque en el equipo local no se instaló el cliente `git` de consola, el proyecto fue publicado correctamente en GitHub mediante subida directa y flujo de *Pull Request*, quedando operativo junto con su tablero y despliegue:
+
+- **Repositorio GitHub (`main`):** https://github.com/Estefyyanez/rescEU-Kit *(último commit verificado en `main`: `ed8f9dd`, Merge pull request #1 `mejora-visual-pdf`)*.
+- **Tablero Kanban (GitHub Projects):** https://github.com/users/Estefyyanez/projects/3.
+- **Aplicación publicada (Render + Neon PostgreSQL):** https://resceu-kit.onrender.com.

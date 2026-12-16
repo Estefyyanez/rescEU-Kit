@@ -59,7 +59,7 @@ rescEU-Kit/
   - En desarrollo local escribe en consola y en `logs/resceu_sistema.log` mediante `RotatingFileHandler`.
   - En Render (`RENDER=True`) registra en salida estándar (`StreamHandler`) porque el sistema de archivos del plan gratuito es efímero.
   - Nunca se registran contraseñas, tokens ni datos personales de contacto.
-- **Pruebas (`tests/`):** 21 pruebas unitarias y de integración con `pytest` cubriendo cálculos, rechazos de valores inválidos, catálogo, carrito, rollback ACID, Alerta Roja, stock reservado, permisos `is_staff`, generación PDF y cifrado RGPD.
+- **Tests (`tests/`):** 30 casos automatizados en `pytest` (26 funciones de prueba + casos parametrizados) cubriendo cálculos, rechazos de valores inválidos, catálogo, carrito, flujo completo web hasta PDF, rollback ACID, Alerta Roja por servicio y HTTP, stock reservado, permisos `is_staff`, generación PDF, cifrado RGPD y borrado de datos personales.
 
 ---
 
@@ -78,8 +78,10 @@ rescEU-Kit/
 
 ---
 
-## 8. Despliegue en GitHub y Render (Consideración de Base de Datos)
+## 8. Despliegue en GitHub y Render (Neon PostgreSQL)
 
-- **Aislamiento respecto a PadelUrban:** `rescEU-Kit` es un proyecto independiente en carpeta propia y nunca reutiliza ni modifica archivos ni bases de datos de `PadelUrban`.
-- **Restricción del plan gratuito de Render:** Render permite **una sola base PostgreSQL gratuita activa por espacio de trabajo**, que ya está ocupada por `PadelUrban`. No se debe usar SQLite en producción en el plan gratuito de Render porque los reinicios borran los datos locales.
-- **Alternativa gratuita recomendada para rescEU-Kit:** Crear una base PostgreSQL gratuita en un proveedor externo compatible (por ejemplo, **Neon** o **Supabase**, en su plan gratuito) y pegar su cadena de conexión en la variable de entorno `DATABASE_URL` del servicio web de `rescEU-Kit` en Render. En el plan gratuito de Render el servicio puede entrar en reposo tras inactividad (~15 minutos) y tardar unos segundos en reactivarse en la primera visita.
+- **Repositorio GitHub:** https://github.com/Estefyyanez/rescEU-Kit (`main`, commit verificado `ed8f9dd`, PR #1 `mejora-visual-pdf`).
+- **Aplicación publicada en Render:** https://resceu-kit.onrender.com.
+- **Tablero Kanban en GitHub Projects:** https://github.com/users/Estefyyanez/projects/3.
+- **Aislamiento respecto a proyectos previos:** `rescEU-Kit` es un proyecto independiente en carpeta y base de datos propias, sin reutilizar recursos ni archivos de otros proyectos (`PadelUrban` o `PULSO`).
+- **Base de datos persistente en producción (Neon):** Como el plan gratuito de Render limita a una base PostgreSQL activa por espacio de trabajo, `rescEU-Kit` utiliza **Neon PostgreSQL** en su plan gratuito conectado mediante `DATABASE_URL` con `ssl_require=True`, manteniendo SQLite exclusivamente para desarrollo local. En el plan gratuito de Render el servicio web entra en reposo tras inactividad y puede tardar unos segundos en responder en la primera petición.

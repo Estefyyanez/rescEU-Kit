@@ -85,3 +85,25 @@ def test_acceso_restringido_panel_administrativo(
     client.force_login(usuario_admin)
     resp_admin = client.get("/panel-alerta/")
     assert resp_admin.status_code == 200
+
+
+def test_panel_admin_activa_y_desactiva_alerta_roja_por_http(
+    client,
+    kits_demo,
+    usuario_admin,
+) -> None:
+    """Un administrador puede activar y desactivar la alerta simulada vía HTTP."""
+    client.force_login(usuario_admin)
+    resp_activar = client.post(
+        "/panel-alerta/alerta/",
+        {"accion": "activar", "motivo": "Prueba HTTP", "bloquear_todos": "1"},
+    )
+    assert resp_activar.status_code == 302
+    assert RegistroInventario.objects.filter(accion="ACTIVAR_ALERTA_ROJA").exists()
+
+    resp_desactivar = client.post(
+        "/panel-alerta/alerta/",
+        {"accion": "desactivar", "desbloquear_todos": "1"},
+    )
+    assert resp_desactivar.status_code == 302
+    assert RegistroInventario.objects.filter(accion="DESACTIVAR_ALERTA_ROJA").exists()
